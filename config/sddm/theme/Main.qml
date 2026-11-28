@@ -1,8 +1,13 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Same screen as the quickshell wallpaper: Backdrop.qml, PasswordField.qml
 // and arch.svg are copied in at install, and theme.conf (read via `config`)
 // is generated from colors.json. See os/arch/core.yaml.
+//
+// sddm, userModel, sessionModel, keyboard and config are context properties
+// SDDM injects at runtime; test/lint-qml.sh checks their use against
+// SDDM's API in test/qml-shims/SddmGreeter.
 Item {
     id: root
 

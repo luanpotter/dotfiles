@@ -1,0 +1,200 @@
+import QtQuick.tooling 1.2
+
+// Lint-only description of SDDM's greeter API, transcribed from SDDM 0.21.0:
+// src/greeter/{GreeterApp.cpp,GreeterProxy.h,UserModel.h,SessionModel.h,
+// ScreenModel.h,KeyboardModel.h} and src/common/ThemeConfig.h.
+//
+// SDDM registers none of these as QML types: GreeterApp.cpp hands them to the
+// theme as root context properties, which qmllint can't see. SddmContext
+// stands in for that root context; test/lint-qml.sh rewrites the theme's bare
+// `sddm`, `userModel`, ... into `SddmContext.sddm`, ... in its lint copy, so
+// every use is checked against the declarations below.
+//
+// Only SddmContext is exported: the classes have no QML name at runtime, so
+// the theme must not be able to name them here either.
+Module {
+    Component {
+        name: "SddmContext"
+        accessSemantics: "reference"
+        prototype: "QObject"
+        exports: ["SddmGreeter/SddmContext 1.0"]
+        isCreatable: false
+        isSingleton: true
+        exportMetaObjectRevisions: [256]
+        // final: a context property is a fixed name, nothing can shadow it
+        Property { name: "sddm"; type: "SDDM::GreeterProxy"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "userModel"; type: "SDDM::UserModel"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "sessionModel"; type: "SDDM::SessionModel"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "screenModel"; type: "SDDM::ScreenModel"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "keyboard"; type: "SDDM::KeyboardModel"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "config"; type: "SDDM::ThemeConfig"; isPointer: true; isReadonly: true; isFinal: true; isPropertyConstant: true }
+        Property { name: "primaryScreen"; type: "bool"; isReadonly: true; isFinal: true; isPropertyConstant: true }
+    }
+    Component {
+        name: "SDDM::GreeterProxy"
+        accessSemantics: "reference"
+        prototype: "QObject"
+        Property { name: "hostName"; type: "QString"; read: "hostName"; notify: "hostNameChanged"; isReadonly: true }
+        Property { name: "canPowerOff"; type: "bool"; read: "canPowerOff"; notify: "canPowerOffChanged"; isReadonly: true }
+        Property { name: "canReboot"; type: "bool"; read: "canReboot"; notify: "canRebootChanged"; isReadonly: true }
+        Property { name: "canSuspend"; type: "bool"; read: "canSuspend"; notify: "canSuspendChanged"; isReadonly: true }
+        Property { name: "canHibernate"; type: "bool"; read: "canHibernate"; notify: "canHibernateChanged"; isReadonly: true }
+        Property { name: "canHybridSleep"; type: "bool"; read: "canHybridSleep"; notify: "canHybridSleepChanged"; isReadonly: true }
+        Signal {
+            name: "informationMessage"
+            Parameter { name: "message"; type: "QString" }
+        }
+        Signal {
+            name: "hostNameChanged"
+            Parameter { name: "hostName"; type: "QString" }
+        }
+        Signal {
+            name: "canPowerOffChanged"
+            Parameter { name: "canPowerOff"; type: "bool" }
+        }
+        Signal {
+            name: "canRebootChanged"
+            Parameter { name: "canReboot"; type: "bool" }
+        }
+        Signal {
+            name: "canSuspendChanged"
+            Parameter { name: "canSuspend"; type: "bool" }
+        }
+        Signal {
+            name: "canHibernateChanged"
+            Parameter { name: "canHibernate"; type: "bool" }
+        }
+        Signal {
+            name: "canHybridSleepChanged"
+            Parameter { name: "canHybridSleep"; type: "bool" }
+        }
+        Signal { name: "socketDisconnected" }
+        Signal { name: "loginFailed" }
+        Signal { name: "loginSucceeded" }
+        Method { name: "powerOff" }
+        Method { name: "reboot" }
+        Method { name: "suspend" }
+        Method { name: "hibernate" }
+        Method { name: "hybridSleep" }
+        Method {
+            name: "login"
+            isMethodConstant: true
+            Parameter { name: "user"; type: "QString" }
+            Parameter { name: "password"; type: "QString" }
+            Parameter { name: "sessionIndex"; type: "int" }
+        }
+    }
+    Component {
+        name: "SDDM::UserModel"
+        accessSemantics: "reference"
+        prototype: "QAbstractListModel"
+        Enum {
+            name: "UserRoles"
+            values: [
+                "NameRole",
+                "RealNameRole",
+                "HomeDirRole",
+                "IconRole",
+                "NeedsPasswordRole"
+            ]
+        }
+        Property { name: "lastIndex"; type: "int"; read: "lastIndex"; isReadonly: true; isPropertyConstant: true }
+        Property { name: "lastUser"; type: "QString"; read: "lastUser"; isReadonly: true; isPropertyConstant: true }
+        Property { name: "count"; type: "int"; read: "rowCount"; isReadonly: true; isPropertyConstant: true }
+        Property { name: "disableAvatarsThreshold"; type: "int"; read: "disableAvatarsThreshold"; isReadonly: true; isPropertyConstant: true }
+        Property { name: "containsAllUsers"; type: "bool"; read: "containsAllUsers"; isReadonly: true; isPropertyConstant: true }
+    }
+    Component {
+        name: "SDDM::SessionModel"
+        accessSemantics: "reference"
+        prototype: "QAbstractListModel"
+        Enum {
+            name: "SessionRole"
+            values: [
+                "DirectoryRole",
+                "FileRole",
+                "TypeRole",
+                "NameRole",
+                "ExecRole",
+                "CommentRole"
+            ]
+        }
+        Property { name: "lastIndex"; type: "int"; read: "lastIndex"; isReadonly: true; isPropertyConstant: true }
+        Property { name: "count"; type: "int"; read: "rowCount"; isReadonly: true; isPropertyConstant: true }
+    }
+    Component {
+        name: "SDDM::ScreenModel"
+        accessSemantics: "reference"
+        prototype: "QAbstractListModel"
+        Enum {
+            name: "ScreenRoles"
+            values: ["NameRole", "GeometryRole"]
+        }
+        Property { name: "primary"; type: "int"; read: "primary"; notify: "primaryChanged"; isReadonly: true }
+        Signal { name: "primaryChanged" }
+        Method {
+            name: "geometry"
+            type: "QRect"
+            isMethodConstant: true
+            Parameter { name: "index"; type: "int" }
+        }
+        Method { name: "geometry"; type: "QRect"; isCloned: true; isMethodConstant: true }
+    }
+    Component {
+        name: "SDDM::KeyboardModel"
+        accessSemantics: "reference"
+        prototype: "QObject"
+        Property { name: "numLock"; type: "bool"; read: "numLockState"; write: "setNumLockState"; notify: "numLockStateChanged" }
+        Property { name: "capsLock"; type: "bool"; read: "capsLockState"; write: "setCapsLockState"; notify: "capsLockStateChanged" }
+        Property { name: "currentLayout"; type: "int"; read: "currentLayout"; write: "setCurrentLayout"; notify: "currentLayoutChanged" }
+        Property { name: "layouts"; type: "QObject"; isList: true; read: "layouts"; notify: "layoutsChanged"; isReadonly: true }
+        Property { name: "enabled"; type: "bool"; read: "enabled"; isReadonly: true; isPropertyConstant: true }
+        Signal { name: "numLockStateChanged" }
+        Signal { name: "capsLockStateChanged" }
+        Signal { name: "currentLayoutChanged" }
+        Signal { name: "layoutsChanged" }
+        Method { name: "numLockState"; type: "bool"; isMethodConstant: true }
+        Method {
+            name: "setNumLockState"
+            Parameter { name: "state"; type: "bool" }
+        }
+        Method { name: "capsLockState"; type: "bool"; isMethodConstant: true }
+        Method {
+            name: "setCapsLockState"
+            Parameter { name: "state"; type: "bool" }
+        }
+        Method { name: "layouts"; type: "QObject"; isList: true; isMethodConstant: true }
+        Method { name: "currentLayout"; type: "int"; isMethodConstant: true }
+        Method {
+            name: "setCurrentLayout"
+            Parameter { name: "id"; type: "int" }
+        }
+        Method { name: "enabled"; type: "bool"; isMethodConstant: true }
+    }
+    // theme.conf keys become dynamic properties (QQmlPropertyMap)
+    Component {
+        name: "SDDM::ThemeConfig"
+        accessSemantics: "reference"
+        prototype: "QQmlPropertyMap"
+        Method {
+            name: "boolValue"
+            type: "bool"
+            Parameter { name: "key"; type: "QString" }
+        }
+        Method {
+            name: "intValue"
+            type: "int"
+            Parameter { name: "key"; type: "QString" }
+        }
+        Method {
+            name: "realValue"
+            type: "double"
+            Parameter { name: "key"; type: "QString" }
+        }
+        Method {
+            name: "stringValue"
+            type: "QString"
+            Parameter { name: "key"; type: "QString" }
+        }
+    }
+}

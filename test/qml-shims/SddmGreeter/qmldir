@@ -1,0 +1,4 @@
+module SddmGreeter
+typeinfo sddm-greeter.qmltypes
+depends QtQml
+depends QtQml.Models
