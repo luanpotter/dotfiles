@@ -4,7 +4,7 @@
 #
 # Global:
 #   DOTFILES_PLATFORM — Slug for os/<slug>/ manifests and YAML env: filters.
-#     Values: arch, debian, macos, truenas, unknown.
+#     Values: arch, debian, macos, bazzite, truenas, unknown.
 
 _dotfiles_os_release_field() {
 	local file="$1" key="$2"

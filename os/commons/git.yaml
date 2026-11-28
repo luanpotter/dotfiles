@@ -4,6 +4,7 @@ modules:
       - pacman:git
       - pacman:github-cli
       - apt:git
+      - brew:git
     exec: |
       git config --global rerere.enabled true
       git config --global pull.rebase true

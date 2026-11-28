@@ -3,6 +3,7 @@ modules:
     install:
       - pacman:vim
       - apt:vim
+      - brew:vim
     config: ~/.vimrc
 
   - name: shell

@@ -122,6 +122,7 @@ declare -A DOTFILES_MANAGERS_BY_PLATFORM=(
 	[arch]='pacman'
 	[debian]='apt snap'
 	[macos]='brew'
+	[bazzite]='brew'
 	[default]=''
 )
 

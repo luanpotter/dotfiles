@@ -74,7 +74,7 @@ step_bootstrap() {
 			run_cmd sudo apt-get install -y "${missing[@]}" >&2 || return 1
 		fi
 		;;
-	macos)
+	macos | bazzite)
 		if ! check_cmd brew; then
 			log_error "bootstrap: Homebrew not found; install from https://brew.sh"
 			return 1

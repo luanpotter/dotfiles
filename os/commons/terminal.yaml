@@ -3,6 +3,7 @@ modules:
     install:
       - pacman:tmux
       - apt:tmux
+      - brew:tmux
     config: ~/.config/tmux
     # tpm + the plugins listed in tmux.conf (git comes from bootstrap).
     # install_plugins reads the plugin path from a running server, so a
