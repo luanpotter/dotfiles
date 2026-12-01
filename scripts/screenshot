@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#
+# region screenshot: hyprshot (frozen screen) -> satty editor (with fallback)
+# bound by the hyprland config, or run manually
+
+set -uo pipefail
+
+out_dir="$HOME/pictures/screenshots"
+# strftime pattern, expanded by satty
+out_pattern="$out_dir/%Y-%m-%d_%H-%M-%S.png"
+
+notify() {
+	echo "screenshot: $*" >&2
+	if command -v notify-send >/dev/null; then
+		notify-send -a screenshot "Screenshot" "$*"
+	fi
+}
+
+img="$(mktemp --suffix=.png)"
+log="$(mktemp)"
+trap 'rm -f "$img" "$log"' EXIT
+
+hyprshot -z -m region --raw >"$img" 2>"$log"
+if [[ ! -s "$img" ]]; then
+	# nothing captured: the selection was cancelled (Escape), or hyprshot failed
+	cat "$log" >&2
+	exit 0
+fi
+
+satty --filename "$img" --early-exit --copy-command wl-copy --output-filename "$out_pattern" 2>"$log"
+status=$?
+if [[ $status -eq 0 ]]; then
+	exit 0
+fi
+
+# satty crashed: put the raw capture on the clipboard
+cat "$log" >&2
+wl-copy --type image/png <"$img"
+
+reason="$(grep -m1 -A1 'panicked at' "$log" | tail -n1)"
+notify "satty failed: (${reason:-exit $status}); captured to cliboard instead"
+exit 1
