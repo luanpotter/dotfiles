@@ -12,7 +12,7 @@ else
 	qmllint="$(command -v qmllint6 || command -v qmllint || true)"
 fi
 # Qt 5's reports "qmllint 1.0", Qt 6's its Qt version
-if [[ -z "$qmllint" ]] || ! "$qmllint" --version | grep -q 'qmllint 6\.'; then
+if [[ -z "$qmllint" || "$("$qmllint" --version)" != *'qmllint 6.'* ]]; then
 	echo "==> Qt 6 qmllint not found, skipping QML lint (Arch: qt6-declarative)"
 	exit 0
 fi
@@ -118,7 +118,7 @@ if [[ -d "$qs_types" ]]; then
 	done < <(find "$qs_types" -name qmldir)
 
 	core="$tmp/imports/Quickshell/quickshell-core.qmltypes"
-	if ! grep -A12 'name: "Edges"$' "$core" | grep -q 'isFlag: true'; then
+	if ! grep -q 'isFlag: true' < <(grep -A12 'name: "Edges"$' "$core"); then
 		sed "/name: \"Edges\"\$/r $ROOT/test/qml-shims/edges-flags.qmltypes" "$core" >"$core.tmp"
 		mv "$core.tmp" "$core"
 	fi
