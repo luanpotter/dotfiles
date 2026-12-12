@@ -1,0 +1,6 @@
+modules:
+  - name: rust
+    install:
+      - pacman:rustup
+    exec: |
+      rustup default stable
