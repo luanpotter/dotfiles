@@ -20,11 +20,20 @@ img="$(mktemp --suffix=.png)"
 log="$(mktemp)"
 trap 'rm -f "$img" "$log"' EXIT
 
-hyprshot -z -m region --raw >"$img" 2>"$log"
+# need to pipe through cat, becaise with -z, hyprshot ends with an empty file
+hyprshot -z -m region --raw 2>"$log" | cat >"$img"
+
+# hyprshot's exit code only reflects its final `pkill hyprpicker` (1 without -z,
+# 0 with it, whatever happened before), so judge by the output and stderr.
 if [[ ! -s "$img" ]]; then
-	# nothing captured: the selection was cancelled (Escape), or hyprshot failed
 	cat "$log" >&2
-	exit 0
+	# an empty capture with nothing (or only slurp's cancel message) on stderr
+	# is Escape; anything else is a real failure
+	if [[ ! -s "$log" ]] || grep -q 'selection cancelled' "$log"; then
+		exit 0
+	fi
+	notify "capture failed: $(tail -n1 "$log")"
+	exit 1
 fi
 
 satty --filename "$img" --early-exit --copy-command wl-copy --output-filename "$out_pattern" 2>"$log"
