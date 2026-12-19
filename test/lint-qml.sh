@@ -44,11 +44,13 @@ find "$ROOT/config/quickshell" -maxdepth 1 \( -name '*.qml' -o -name '*.js' \) -
 # explicit depends (submodules never declare `depends Quickshell`).
 # Plugin/prefer lines are dropped: qmllint only needs the type files.
 #
-# two more upstream gaps are patched (each patch skips itself once fixed):
+# three more upstream gaps are patched (each patch skips itself once fixed):
 # - Edges::Flags is never registered (missing Q_FLAG_NS)
 # - since 0.3.2, module qmltypes stub other modules' types (PopupAnchor,
 #   UntypedObjectModel) as opaque, memberless components that shadow the real
 #   ones; only stubs with a real definition elsewhere are dropped
+# - some property types name namespaced types unqualified, so they don't
+#   resolve (Bluetooth.defaultAdapter)
 # upstream fix for the missing type info, open as of 2026-10:
 # https://github.com/quickshell-mirror/quickshell/pull/1220
 qt_qml="$(cd "$(dirname "$qmllint")/../qml" 2>/dev/null && pwd || echo /usr/lib/qt6/qml)"
@@ -123,12 +125,25 @@ if [[ -d "$qs_types" ]]; then
 		mv "$core.tmp" "$core"
 	fi
 	# real definitions are multi-line, so their name sits on its own line
+	grep -rh '^        name: "' "$tmp/imports/Quickshell" --include='*.qmltypes' |
+		sed 's/^ *name: "\(.*\)"$/\1/' | sort -u >"$tmp/qs-types"
 	while IFS= read -r name; do
 		echo "/^ *Component { isTypeOpaque: true; name: \"$name\";/d"
-	done < <(grep -rh '^        name: "' "$tmp/imports/Quickshell" --include='*.qmltypes' |
-		sed 's/^ *name: "\(.*\)"$/\1/' | sort -u) >"$tmp/drop-stubs.sed"
+	done <"$tmp/qs-types" >"$tmp/patch-types.sed"
+	# property and parameter types name namespaced types unqualified
+	# ("BluetoothAdapter" for qs::bluetooth::BluetoothAdapter), so qualify
+	# every short name that is unambiguous and not itself a type
+	awk '
+		!/::/ { plain[$0] = 1; next }
+		{ short = $0; sub(/.*::/, "", short); count[short]++; full[short] = $0 }
+		END {
+			for (s in count)
+				if (count[s] == 1 && !(s in plain))
+					printf "s/\\([tT]ype: \\)\"%s\"/\\1\"%s\"/g\n", s, full[s]
+		}
+	' "$tmp/qs-types" >>"$tmp/patch-types.sed"
 	while IFS= read -r types; do
-		sed -f "$tmp/drop-stubs.sed" "$types" >"$types.tmp"
+		sed -f "$tmp/patch-types.sed" "$types" >"$types.tmp"
 		mv "$types.tmp" "$types"
 	done < <(find "$tmp/imports/Quickshell" -name '*.qmltypes')
 fi

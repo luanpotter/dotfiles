@@ -10,6 +10,7 @@ Item {
     property color color: Theme.fg
 
     signal clicked
+    signal rightClicked
 
     Layout.fillWidth: true
     implicitWidth: Math.max(160, label.implicitWidth + detailLabel.implicitWidth + 32)
@@ -50,6 +51,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()
     }
 }

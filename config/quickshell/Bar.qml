@@ -46,7 +46,7 @@ PanelWindow {
         monitor: Hyprland.monitorFor(bar.screen)
     }
 
-    // right: keyboard layout, brightness, audio, network, time
+    // right: keyboard layout, brightness, audio, bluetooth, network, time
     RowLayout {
         anchors {
             right: parent.right
@@ -58,6 +58,7 @@ PanelWindow {
         KeyboardItem {}
         BrightnessItem {}
         AudioItem {}
+        BluetoothItem {}
         NetworkItem {}
         ClockItem {}
         PowerItem {}

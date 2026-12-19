@@ -3,5 +3,6 @@ modules:
     install:
       - pacman:bluez
       - pacman:bluez-utils
+      - pacman:bluetui
     exec: |
       sudo systemctl enable --now bluetooth
