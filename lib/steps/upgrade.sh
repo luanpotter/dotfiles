@@ -10,6 +10,7 @@ step_upgrade() {
 		apt) _upgrade_apt ;;
 		brew) _upgrade_brew ;;
 		snap) _upgrade_snap ;;
+		flatpak) _upgrade_flatpak ;;
 		*) log_warn "upgrade: no update recipe for manager '$mgr'" ;;
 		esac
 	done
@@ -38,6 +39,14 @@ _upgrade_brew() {
 		run_cmd brew upgrade
 	else
 		log_warn "upgrade: Homebrew not found"
+	fi
+}
+
+_upgrade_flatpak() {
+	if check_cmd flatpak; then
+		run_cmd flatpak update --user --noninteractive
+	else
+		log_verbose "upgrade: flatpak not found, skipping"
 	fi
 }
 

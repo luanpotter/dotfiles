@@ -51,6 +51,11 @@ _audit_collect_installed_brew() {
 	brew list --formula 2>/dev/null
 }
 
+_audit_collect_installed_flatpak() {
+	# apps online, i.e. leaves
+	flatpak list --user --app --columns=application 2>/dev/null
+}
+
 # -- per-manager: entry format for import
 
 _audit_entry_format_pacman() {
@@ -63,6 +68,10 @@ _audit_entry_format_apt() {
 
 _audit_entry_format_brew() {
 	printf 'brew:%s\n' "$1"
+}
+
+_audit_entry_format_flatpak() {
+	printf 'flatpak:%s\n' "$1"
 }
 
 # -- per-manager: leaf filtering
@@ -316,6 +325,10 @@ _audit_uninstall_brew() {
 	brew uninstall "$@"
 }
 
+_audit_uninstall_flatpak() {
+	flatpak uninstall --user --noninteractive "$@"
+}
+
 _audit_run_uninstall() {
 	local uninstall_fn="$1"
 	shift
@@ -385,6 +398,11 @@ step_audit() {
 			fmt_fn="_audit_entry_format_brew"
 			uninstall_fn="_audit_uninstall_brew"
 			;;
+		flatpak)
+			collect_fn="_audit_collect_installed_flatpak"
+			fmt_fn="_audit_entry_format_flatpak"
+			uninstall_fn="_audit_uninstall_flatpak"
+			;;
 		*)
 			log_verbose "audit: skipping manager '$mgr' (no audit support)"
 			continue
@@ -451,7 +469,7 @@ step_audit() {
 			local mgr="${audit_unmanaged[i]}"
 			i=$((i + 1))
 			local -a pkgs=()
-			while [[ $i -lt ${#audit_unmanaged[@]} && "${audit_unmanaged[i]}" != @(pacman|apt|brew|snap) ]]; do
+			while [[ $i -lt ${#audit_unmanaged[@]} && "${audit_unmanaged[i]}" != @(pacman|apt|brew|snap|flatpak) ]]; do
 				pkgs+=("${audit_unmanaged[i]}")
 				i=$((i + 1))
 			done
@@ -479,7 +497,7 @@ step_audit() {
 			local mgr="${audit_unmanaged[i]}"
 			i=$((i + 1))
 			local -a pkgs=()
-			while [[ $i -lt ${#audit_unmanaged[@]} && "${audit_unmanaged[i]}" != @(pacman|apt|brew|snap) ]]; do
+			while [[ $i -lt ${#audit_unmanaged[@]} && "${audit_unmanaged[i]}" != @(pacman|apt|brew|snap|flatpak) ]]; do
 				pkgs+=("${audit_unmanaged[i]}")
 				i=$((i + 1))
 			done
@@ -502,6 +520,10 @@ step_audit() {
 		brew)
 			fmt_fn="_audit_entry_format_brew"
 			uninstall_fn="_audit_uninstall_brew"
+			;;
+		flatpak)
+			fmt_fn="_audit_entry_format_flatpak"
+			uninstall_fn="_audit_uninstall_flatpak"
 			;;
 		esac
 

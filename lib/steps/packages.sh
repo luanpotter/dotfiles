@@ -46,6 +46,7 @@ step_packages() {
 		apt) count=$(_install_apt "${pkgs[@]}" | tail -n 1) ;;
 		brew) count=$(_install_brew "${pkgs[@]}" | tail -n 1) ;;
 		snap) count=$(_install_snap "${pkgs[@]}" | tail -n 1) ;;
+		flatpak) count=$(_install_flatpak "${pkgs[@]}" | tail -n 1) ;;
 		*) log_warn "packages: unknown manager '$mgr', skipping" ;;
 		esac
 		total_missing=$((total_missing + count))
@@ -117,6 +118,25 @@ _install_snap() {
 		done
 	else
 		log_verbose "packages: all snap packages present (${#} total)"
+	fi
+	echo "${#missing[@]}"
+}
+
+# flatpak entries are app IDs (e.g. us.zoom.Zoom), installed per-user from flathub
+_install_flatpak() {
+	if ! check_cmd flatpak; then
+		log_error "packages: flatpak not found"
+		return 1
+	fi
+	local -a missing=()
+	for pkg in "$@"; do
+		flatpak info --user "$pkg" &>/dev/null || missing+=("$pkg")
+	done
+	if [[ ${#missing[@]} -gt 0 ]]; then
+		log_info "packages: flatpak installing ${missing[*]}"
+		run_cmd flatpak install --user --noninteractive flathub "${missing[@]}"
+	else
+		log_verbose "packages: all flatpak packages present (${#} total)"
 	fi
 	echo "${#missing[@]}"
 }

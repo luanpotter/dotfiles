@@ -38,6 +38,32 @@ _bootstrap_manager_tooling() {
 		esac
 		return 0
 		;;
+	flatpak)
+		if ! check_cmd flatpak; then
+			case "$DOTFILES_PLATFORM" in
+			arch)
+				log_info "bootstrap: installing flatpak"
+				run_cmd sudo pacman -S --needed --noconfirm flatpak >&2 || return 1
+				;;
+			debian)
+				log_info "bootstrap: installing flatpak"
+				run_cmd sudo apt-get update >&2 || return 1
+				run_cmd sudo apt-get install -y flatpak >&2 || return 1
+				;;
+			*)
+				log_warn "bootstrap: don't know how to install flatpak on $DOTFILES_PLATFORM"
+				return 0
+				;;
+			esac
+		fi
+		# apps install per-user (without sudo), so is the remote
+		if ! flatpak remotes --user --columns=name 2>/dev/null | grep -qx flathub; then
+			local -r flathub_url=https://dl.flathub.org/repo/flathub.flatpakrepo
+			log_info "bootstrap: adding flathub remote (user)"
+			run_cmd flatpak remote-add --user --if-not-exists flathub "$flathub_url" >&2 || return 1
+		fi
+		return 0
+		;;
 	*)
 		log_warn "bootstrap: no tooling recipe for manager '$mgr'"
 		return 0

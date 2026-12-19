@@ -119,7 +119,7 @@ check_cmd() {
 }
 
 declare -A DOTFILES_MANAGERS_BY_PLATFORM=(
-	[arch]='pacman'
+	[arch]='pacman flatpak'
 	[debian]='apt snap'
 	[macos]='brew'
 	[bazzite]='brew'
