@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 
-// Screen backlight; scroll to change it, click for a slider.
-// Hidden when there is no backlight.
+// Screen backlight; scroll to change it, click for a slider and the list of
+// displays (DisplayList).
 BarItem {
     id: root
 
@@ -37,6 +37,7 @@ BarItem {
     onScrolled: delta => setLevel(level + (delta > 0 ? 0.05 : -0.05))
 
     dropdown: Dropdown {
+        id: drop
         owner: root
 
         Txt {
@@ -64,6 +65,19 @@ BarItem {
                 horizontalAlignment: Text.AlignRight
                 text: Theme.num(root.level)
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            visible: displays.visible
+            color: Theme.border
+        }
+
+        DisplayList {
+            id: displays
+            Layout.fillWidth: true
+            shown: drop.visible
         }
     }
 
