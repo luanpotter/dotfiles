@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# pick a timezone with fzf and make it the system one (polkit asks for the
+# password); opened by the clock dropdown in config/quickshell/ClockPanel.qml
+
+current=$(timedatectl show -p Timezone --value)
+tz=$(timedatectl list-timezones | fzf --prompt="tz ($current) > " --query="${1:-}") || exit 0
+
+if ! timedatectl set-timezone "$tz"; then
+	read -rp "set_tz: failed, press enter to close" _
+	exit 1
+fi
+
+# redraw the bar clock now rather than on the next minute (see shell.qml)
+qs ipc call clock refresh >/dev/null 2>&1 || true

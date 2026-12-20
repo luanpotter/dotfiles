@@ -17,6 +17,16 @@ ShellRoot {
         }
     }
 
+    // `qs ipc call clock refresh`: called by scripts/set_tz after changing
+    // the timezone, so the bar clock doesn't wait for the next minute
+    IpcHandler {
+        target: "clock"
+
+        function refresh(): void {
+            Global.clockTick++;
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 

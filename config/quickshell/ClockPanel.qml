@@ -4,14 +4,17 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 // Seconds clock over a month calendar. Scroll or ‹ › to change month,
-// click the month name to jump back to today.
+// click the month name to jump back to today. The bottom row shows the
+// system timezone; "change" picks a new one with scripts/set_tz.
 ColumnLayout {
     id: root
 
     property int month: clock.date.getMonth()
     property int year: clock.date.getFullYear()
+    property string timezone
 
     function shift(n) {
         const m = month + n;
@@ -31,11 +34,30 @@ ColumnLayout {
         precision: SystemClock.Seconds
     }
 
+    // re-read on every open, and when set_tz pings `qs ipc call clock refresh`
+    Connections {
+        target: Global
+        function onClockTickChanged() {
+            tzQuery.running = true;
+        }
+    }
+
+    Process {
+        id: tzQuery
+        running: true
+        command: ["timedatectl", "show", "-p", "Timezone", "--value"]
+        stdout: StdioCollector {
+            onStreamFinished: root.timezone = text.trim()
+        }
+    }
+
     Connections {
         target: root.QsWindow.window
         function onVisibleChanged() {
-            if ((root.QsWindow.window as QsWindow)?.visible)
+            if ((root.QsWindow.window as QsWindow)?.visible) {
                 root.goToday();
+                tzQuery.running = true;
+            }
         }
     }
 
@@ -124,6 +146,23 @@ ColumnLayout {
                 text: cell.model.day
                 color: cell.model.today ? "#0c0d10" : cell.model.month === grid.month ? Theme.fg : Theme.dim
             }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+
+        Txt {
+            Layout.fillWidth: true
+            text: root.timezone.toLowerCase()
+            color: Theme.muted
+            elide: Text.ElideRight
+        }
+
+        PanelButton {
+            text: "change"
+            onClicked: Global.expand(["ghostty", "-e", "set_tz"])
         }
     }
 }
