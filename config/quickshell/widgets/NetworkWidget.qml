@@ -115,6 +115,6 @@ Widget {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 8
         text: "nmtui"
-        onClicked: Global.expand(["ghostty", "-e", "nmtui"])
+        onClicked: root.expand(["ghostty", "-e", "nmtui"])
     }
 }

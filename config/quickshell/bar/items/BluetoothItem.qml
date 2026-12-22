@@ -19,5 +19,7 @@ BarItem {
         return Theme.tint("bt", Theme.muted);
     }
 
+    name: "bt"
+    detail: "bluetooth"
     widget: BluetoothWidget {}
 }

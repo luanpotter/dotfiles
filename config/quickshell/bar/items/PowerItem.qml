@@ -6,5 +6,7 @@ BarItem {
     text: "sys"
     color: Theme.muted
 
+    name: "sys"
+    detail: "power, system"
     widget: PowerWidget {}
 }

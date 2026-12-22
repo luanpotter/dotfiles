@@ -110,6 +110,6 @@ Widget {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 8
         text: "bluetui"
-        onClicked: Global.expand(["ghostty", "-e", "bluetui"])
+        onClicked: root.expand(["ghostty", "-e", "bluetui"])
     }
 }

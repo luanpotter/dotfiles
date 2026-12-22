@@ -30,6 +30,7 @@ ShellRoot {
     }
 
     Variants {
+        id: bars
         model: Quickshell.screens
 
         Bar {}
@@ -43,5 +44,8 @@ ShellRoot {
 
     Lock {}
 
-    Launcher {}
+    // #menu shows the bar's widgets; every screen's bar has the same ones
+    Launcher {
+        widgetItems: (bars.instances[0] as Bar)?.widgetItems ?? []
+    }
 }

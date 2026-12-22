@@ -19,6 +19,10 @@ PanelWindow {
     implicitHeight: Theme.barHeight
     color: Theme.bg
 
+    // the items with a widget, in bar order (left to right);
+    // the launcher's #menu lists these
+    readonly property var widgetItems: Array.from(left.children).concat(Array.from(right.children)).filter(c => c instanceof BarItem && c.widget !== null)
+
     Rectangle {
         anchors {
             left: parent.left
@@ -31,6 +35,7 @@ PanelWindow {
 
     // left: system status / internals, then tray
     RowLayout {
+        id: left
         anchors {
             left: parent.left
             top: parent.top
@@ -50,6 +55,7 @@ PanelWindow {
 
     // right: keyboard layout, brightness, audio, bluetooth, network, time
     RowLayout {
+        id: right
         anchors {
             right: parent.right
             top: parent.top

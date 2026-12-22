@@ -28,5 +28,7 @@ BarItem {
             Audio.sink.audio.muted = !Audio.sink.audio.muted;
     }
 
+    name: "audio"
+    detail: "vol, mic"
     widget: AudioWidget {}
 }

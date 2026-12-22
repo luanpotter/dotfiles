@@ -145,7 +145,7 @@ Widget {
 
         PanelButton {
             text: "change"
-            onClicked: Global.expand(["ghostty", "-e", "set_tz"])
+            onClicked: root.expand(["ghostty", "-e", "set_tz"])
         }
     }
 }

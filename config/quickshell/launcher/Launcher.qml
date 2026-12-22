@@ -6,16 +6,23 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
+import qs.widgets
 
 // Smart launcher/SUPER+R. Lives in the running shell so no startup cost.
 // Default: apps + commands; :symbol, =calc, ?web, or #name for any mode
-// (extra modes: #exec, #def, #notes); modules in each Launcher* file.
+// (extra modes: #exec, #def, #notes, #menu); modules in each Launcher* file.
 Scope {
     id: root
 
     property bool open: false
     property var results: []
     property int selected: 0
+
+    // the bar items with a widget, for #menu (see Bar)
+    property var widgetItems: []
+
+    // the bar item picked in #menu; its widget shows in place of the results
+    property var shown: null
 
     readonly property int maxRows: 10
 
@@ -26,6 +33,7 @@ Scope {
             notes.refresh();
         } else {
             input.text = "";
+            shown = null;
         }
     }
 
@@ -43,6 +51,7 @@ Scope {
     function close() {
         open = false;
         input.text = "";
+        shown = null;
     }
 
     GlobalShortcut {
@@ -93,6 +102,12 @@ Scope {
         onFinished: root.refresh()
     }
 
+    LauncherMenu {
+        id: menu
+        items: root.widgetItems
+        onPicked: item => root.shown = item
+    }
+
     // every mode is reachable as "#name query"; frequent ones also get a
     // one-character prefix
     readonly property var modes: [
@@ -122,6 +137,10 @@ Scope {
         {
             name: "notes",
             item: notes
+        },
+        {
+            name: "menu",
+            item: menu
         },
     ]
 
@@ -289,8 +308,22 @@ Scope {
                         font.pixelSize: Theme.fontSize
                     }
 
+                    Text {
+                        anchors {
+                            left: prompt.right
+                            leftMargin: 10
+                            verticalCenter: parent.verticalCenter
+                        }
+                        visible: root.shown !== null
+                        text: root.shown?.name ?? ""
+                        color: Theme.fg
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                    }
+
                     TextInput {
                         id: input
+                        visible: root.shown === null
                         anchors {
                             left: prompt.right
                             leftMargin: 10
@@ -334,10 +367,29 @@ Scope {
                     width: parent.width
                     height: 1
                     color: Theme.border
-                    visible: root.results.length > 0
+                    visible: root.shown !== null || root.results.length > 0
+                }
+
+                // the picked #menu widget, centered; it takes the keyboard
+                // (Esc closes the launcher, as does picking in it)
+                Item {
+                    visible: root.shown !== null
+                    width: parent.width
+                    height: visible ? host.implicitHeight + 20 : 0
+
+                    WidgetHost {
+                        id: host
+                        anchors.centerIn: parent
+                        active: root.shown !== null
+                        sourceComponent: root.shown?.widget ?? null
+                        open: root.open && root.shown !== null
+                        onCloseRequested: root.close()
+                        onLoaded: forceActiveFocus()
+                    }
                 }
 
                 Column {
+                    visible: root.shown === null
                     width: parent.width
                     topPadding: root.results.length ? 4 : 0
                     bottomPadding: root.results.length ? 4 : 0

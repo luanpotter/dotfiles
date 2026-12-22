@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
+import qs
 import qs.components
 
-// Base of every widget: the content of a bar item's dropdown. A widget reads
+// Base of every widget: the content of a bar item's dropdown, also shown in
+// the launcher's #menu. A widget reads
 // its data from services (qs.services) itself and takes no other inputs, so
 // any host can show it through WidgetHost.
 //
@@ -19,6 +21,12 @@ ColumnLayout {
 
     // asks the host to hide it, e.g. after picking an entry
     signal close
+
+    // an "open the full app" button: hides the widget, wherever it's hosted
+    function expand(cmd) {
+        root.close();
+        Global.run(cmd);
+    }
 
     // holds the keyboard when no control does (e.g. nothing selectable)
     focus: true

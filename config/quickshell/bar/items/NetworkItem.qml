@@ -14,5 +14,7 @@ BarItem {
         return Theme.tint("offline", Theme.dim);
     }
 
+    name: "net"
+    detail: "wifi, networks"
     widget: NetworkWidget {}
 }

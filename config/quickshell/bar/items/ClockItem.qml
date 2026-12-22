@@ -24,5 +24,7 @@ BarItem {
         + Qt.formatDateTime(now, "yyyy-MM-dd") + Theme.sep
         + Qt.formatDateTime(now, "HH:mm")
 
+    name: "time"
+    detail: "date & time"
     widget: ClockWidget {}
 }

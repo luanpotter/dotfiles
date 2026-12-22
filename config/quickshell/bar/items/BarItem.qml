@@ -5,13 +5,17 @@ import Quickshell
 import qs
 
 // A text label on the bar; left click toggles a dropdown showing its widget,
-// when it has one (`widget: NetworkWidget {}`).
+// when it has one (`widget: NetworkWidget {}`). An item with a widget also
+// names it for the launcher's #menu.
 Item {
     id: root
 
     property alias text: label.text
     property color color: Theme.fg
     property Component widget: null
+    // the #menu entry: its label (as on the bar) and description
+    property string name
+    property string detail
     readonly property Dropdown dropdown: dropdownLoader.item as Dropdown
     readonly property var window: QsWindow.window
     // the dropdown closes on any press outside it, this item's included, so

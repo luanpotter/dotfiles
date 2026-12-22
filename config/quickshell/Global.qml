@@ -19,11 +19,4 @@ Singleton {
     function term(cmd) {
         run(["ghostty", "-e"].concat(cmd));
     }
-
-    // a dropdown's "open the full app" button
-    function expand(cmd) {
-        if (openDropdown)
-            openDropdown.visible = false;
-        run(cmd);
-    }
 }

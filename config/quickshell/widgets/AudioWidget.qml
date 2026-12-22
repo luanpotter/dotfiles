@@ -6,6 +6,7 @@ import qs.services
 
 // Output and input volume sliders, and a way out to pavucontrol.
 Widget {
+    id: root
     spacing: 6
 
     Txt {
@@ -39,6 +40,6 @@ Widget {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 6
         text: "mixer"
-        onClicked: Global.expand(["pavucontrol"])
+        onClicked: root.expand(["pavucontrol"])
     }
 }

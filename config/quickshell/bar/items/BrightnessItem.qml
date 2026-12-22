@@ -10,5 +10,7 @@ BarItem {
 
     onScrolled: delta => Brightness.setLevel(Brightness.level + (delta > 0 ? 0.05 : -0.05))
 
+    name: "lcd"
+    detail: "brightness, displays"
     widget: BrightnessWidget {}
 }

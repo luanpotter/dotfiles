@@ -7,5 +7,7 @@ import qs.widgets
 BarItem {
     text: Theme.tint("kbd", Theme.muted) + " " + (Keyboard.layouts[Keyboard.active]?.code ?? "")
 
+    name: "kbd"
+    detail: "keyboard layout"
     widget: KeyboardWidget {}
 }
