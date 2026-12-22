@@ -17,23 +17,33 @@ if [[ -z "$qmllint" || "$("$qmllint" --version)" != *'qmllint 6.'* ]]; then
 	exit 0
 fi
 
-# lint a copy with a generated qmldir, so qmllint knows the singletons
-# (quickshell registers them itself at runtime)
+# lint a copy laid out as quickshell's import tree: the config is module `qs`
+# and each subfolder `qs.<folder>`, every one with a generated qmldir so
+# qmllint knows the singletons and `import qs.widgets` resolves (quickshell
+# registers all of this itself at runtime)
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-# .js too: QML imports those by relative path
-find "$ROOT/config/quickshell" -maxdepth 1 \( -name '*.qml' -o -name '*.js' \) -exec cp {} "$tmp/" \;
-{
-	echo "module shell"
-	for f in "$tmp"/*.qml; do
-		name="$(basename "$f" .qml)"
-		if grep -q '^pragma Singleton' "$f"; then
-			echo "singleton $name 1.0 $name.qml"
-		else
-			echo "$name 1.0 $name.qml"
-		fi
-	done
-} >"$tmp/qmldir"
+src="$ROOT/config/quickshell"
+while IFS= read -r dir; do
+	rel="${dir#"$src"}"
+	rel="${rel#/}"
+	dst="$tmp/qs${rel:+/$rel}"
+	mkdir -p "$dst"
+	# .js too: QML imports those by relative path
+	find "$dir" -maxdepth 1 \( -name '*.qml' -o -name '*.js' \) -exec cp {} "$dst/" \;
+	{
+		echo "module qs${rel:+.${rel//\//.}}"
+		for f in "$dst"/*.qml; do
+			[[ -e "$f" ]] || continue
+			name="$(basename "$f" .qml)"
+			if grep -q '^pragma Singleton' "$f"; then
+				echo "singleton $name 1.0 $name.qml"
+			else
+				echo "$name 1.0 $name.qml"
+			fi
+		done
+	} >"$dst/qmldir"
+done < <(find "$src" -type d)
 
 # quickshell's type info, rebuilt as a flat import tree qmllint can read on its
 # own terms. Quickshell ships public modules (Quickshell.Hyprland) as empty
@@ -148,14 +158,14 @@ if [[ -d "$qs_types" ]]; then
 	done < <(find "$tmp/imports/Quickshell" -name '*.qmltypes')
 fi
 
-files=("$tmp"/*.qml)
+mapfile -t files < <(find "$tmp/qs" -name '*.qml')
 echo "==> Running qmllint on ${#files[@]} file(s)"
 # --bare: otherwise Qt's import dir wins over -I and bypasses the patch.
 # Disabled, false positives only:
 # - uncreatable-type: quickshell's windows are marked uncreatable
 # - signal-handler-parameters: Qt enums missing from the type files
-(cd "$tmp" && "$qmllint" --max-warnings 0 \
-	--bare -I "$tmp/imports" -I "$qt_qml" \
+(cd "$tmp/qs" && "$qmllint" --max-warnings 0 \
+	--bare -I "$tmp" -I "$tmp/imports" -I "$qt_qml" \
 	--uncreatable-type disable \
 	--signal-handler-parameters disable \
 	"${files[@]}")

@@ -4,6 +4,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.bar
+import qs.launcher
 
 ShellRoot {
     // `qs ipc call shell reload`: Hyprland config and this shell together,
