@@ -8,13 +8,13 @@ import qs
 import qs.components
 
 // Read-only status of every output Hyprland knows about (disabled ones
-// included): name, model, mode and scale. Shown in the brightness dropdown;
-// only queries hyprctl while the dropdown is open. Hidden when empty.
+// included): name, model, mode and scale. Part of BrightnessWidget; only
+// queries hyprctl while that is open. Hidden when empty.
 ColumnLayout {
     id: root
 
-    // whether the containing dropdown is open; set by the owner
-    property bool shown: false
+    // whether the containing widget is open; set by it
+    property bool open: false
     property var monitors: []
 
     visible: monitors.length > 0
@@ -30,8 +30,8 @@ ColumnLayout {
 
     spacing: 2
 
-    onShownChanged: {
-        if (shown)
+    onOpenChanged: {
+        if (open)
             query.running = true;
     }
 
@@ -43,10 +43,10 @@ ColumnLayout {
         }
     }
 
-    // plugging or unplugging while the dropdown is open
+    // plugging or unplugging while open
     Connections {
         target: Hyprland
-        enabled: root.shown
+        enabled: root.open
         function onRawEvent(event) {
             if (event.name === "monitoraddedv2" || event.name === "monitorremovedv2" || event.name === "configreloaded")
                 query.running = true;

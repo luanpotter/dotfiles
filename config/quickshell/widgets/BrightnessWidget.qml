@@ -47,6 +47,6 @@ Widget {
     DisplayList {
         id: displays
         Layout.fillWidth: true
-        shown: root.open
+        open: root.open
     }
 }
