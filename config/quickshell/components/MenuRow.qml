@@ -2,16 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// Full-width clickable row with an optional dim detail on the right.
-Item {
+// Full-width selectable row with an optional dim detail on the right.
+Selectable {
     id: root
 
     property string text
     property string detail
     property color color: Theme.fg
-
-    signal clicked
-    signal rightClicked
 
     Layout.fillWidth: true
     implicitWidth: Math.max(160, label.implicitWidth + detailLabel.implicitWidth + 32)
@@ -19,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: area.containsMouse ? Theme.hover : "transparent"
+        color: root.selected ? Theme.hover : "transparent"
     }
 
     Txt {
@@ -32,7 +29,7 @@ Item {
             verticalCenter: parent.verticalCenter
         }
         text: root.text
-        color: area.containsMouse ? Theme.accent : root.color
+        color: root.color
         elide: Text.ElideRight
     }
 
@@ -48,9 +45,7 @@ Item {
     }
 
     MouseArea {
-        id: area
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()

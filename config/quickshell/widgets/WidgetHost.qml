@@ -10,6 +10,9 @@ Loader {
 
     signal closeRequested
 
+    // pass the keyboard on to the widget
+    focus: true
+
     Binding {
         when: root.widget !== null
         target: root.widget

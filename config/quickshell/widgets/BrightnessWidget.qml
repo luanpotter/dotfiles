@@ -15,26 +15,11 @@ Widget {
         color: Theme.dim
     }
 
-    RowLayout {
-        spacing: 10
-
-        Txt {
-            Layout.preferredWidth: 28
-            text: "lcd"
-            color: Theme.muted
-        }
-
-        LevelBar {
-            value: Brightness.level
-            onMoved: value => Brightness.setLevel(value)
-            onNudged: dir => Brightness.setLevel(Brightness.level + dir * 0.05)
-        }
-
-        Txt {
-            Layout.preferredWidth: 32
-            horizontalAlignment: Text.AlignRight
-            text: Theme.num(Brightness.level)
-        }
+    LevelRow {
+        label: "lcd"
+        value: Brightness.level
+        onMoved: value => Brightness.setLevel(value)
+        onNudged: dir => Brightness.setLevel(Brightness.level + dir * 0.05)
     }
 
     Rectangle {

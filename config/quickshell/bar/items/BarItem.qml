@@ -14,7 +14,9 @@ Item {
     property Component widget: null
     readonly property Dropdown dropdown: dropdownLoader.item as Dropdown
     readonly property var window: QsWindow.window
-    readonly property bool hovered: area.containsMouse
+    // the dropdown closes on any press outside it, this item's included, so
+    // a click only reopens it if it wasn't open when pressed
+    property bool openOnPress: false
 
     signal clicked(var mouse)
     signal scrolled(int delta)
@@ -53,9 +55,14 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onPressed: root.openOnPress = root.dropdown?.visible ?? false
         onClicked: mouse => {
-            if (root.dropdown && mouse.button === Qt.LeftButton)
-                root.dropdown.toggle();
+            if (root.dropdown && mouse.button === Qt.LeftButton) {
+                if (root.openOnPress)
+                    root.dropdown.visible = false;
+                else
+                    root.dropdown.open();
+            }
             root.clicked(mouse);
         }
         onWheel: wheel => root.scrolled(wheel.angleDelta.y)

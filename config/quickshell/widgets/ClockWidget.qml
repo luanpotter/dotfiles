@@ -85,34 +85,17 @@ Widget {
         color: Theme.border
     }
 
-    RowLayout {
+    StepperRow {
         Layout.fillWidth: true
-
-        PanelButton {
-            text: "‹"
-            onClicked: root.shift(-1)
-        }
-
-        Txt {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: Qt.locale().standaloneMonthName(root.month).toLowerCase() + " " + root.year
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.goToday()
-            }
-        }
-
-        PanelButton {
-            text: "›"
-            onClicked: root.shift(1)
-        }
+        text: Qt.locale().standaloneMonthName(root.month).toLowerCase() + " " + root.year
+        onStepped: dir => root.shift(dir)
+        onClicked: root.goToday()
     }
 
+    // display only: Qt's calendar controls take focus by default
     DayOfWeekRow {
         Layout.fillWidth: true
+        focusPolicy: Qt.NoFocus
 
         delegate: Txt {
             required property var model
@@ -125,6 +108,7 @@ Widget {
     MonthGrid {
         id: grid
         Layout.fillWidth: true
+        focusPolicy: Qt.NoFocus
         month: root.month
         year: root.year
         spacing: 2
