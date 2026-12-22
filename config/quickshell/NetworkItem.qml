@@ -18,11 +18,13 @@ BarItem {
     }
 
     dropdown: Dropdown {
+        id: dropdown
         owner: root
 
         NetworkPanel {
             wifi: root.wifi
             wired: root.wired
+            open: dropdown.visible
         }
     }
 }

@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 
-// Nearby wifi networks; clicking a saved one connects, anything else
+// Saved wifi networks in range; clicking one connects, anything else
 // (new networks, VPNs, wired setup) goes to nmtui.
 ColumnLayout {
     id: root
@@ -21,19 +21,37 @@ ColumnLayout {
         if (!wifi)
             return [];
         return Array.from(wifi.networks.values)
-            .filter(n => n.name)
+            .filter(n => n.name && n.known)
             .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
             .slice(0, 8);
     }
 
+    // whether the dropdown is showing; passed in rather than read off
+    // QsWindow.window, which didn't reliably track it
+    required property bool open
+
     spacing: 2
+
+    // the scanner alone can take a while to pick up new networks, so also
+    // ask for a fresh scan right away, like nmtui's rescan does
+    onOpenChanged: {
+        if (open && wifi)
+            rescan.running = true;
+    }
+
+    // `list --rescan yes` only exits once the scan is done, so `running`
+    // doubles as the spinner's "scanning" flag
+    Process {
+        id: rescan
+        command: ["nmcli", "device", "wifi", "list", "--rescan", "yes"]
+    }
 
     // only scan while the panel is open
     Binding {
         when: root.wifi !== null
         target: root.wifi
         property: "scannerEnabled"
-        value: (root.QsWindow.window as QsWindow)?.visible ?? false
+        value: root.open
     }
 
     MenuRow {
@@ -56,6 +74,22 @@ ColumnLayout {
             color: Theme.muted
         }
 
+        Txt {
+            id: spinner
+            readonly property string frames: "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+            property int frame: 0
+            visible: rescan.running
+            text: frames[frame]
+            color: Theme.muted
+
+            Timer {
+                interval: 80
+                repeat: true
+                running: spinner.visible
+                onTriggered: spinner.frame = (spinner.frame + 1) % spinner.frames.length
+            }
+        }
+
         PanelButton {
             text: Networking.wifiEnabled ? "on" : "off"
             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
@@ -70,14 +104,10 @@ ColumnLayout {
             implicitWidth: root.rowWidth
             text: modelData.name
             detail: modelData.stateChanging ? "…" : Theme.num(modelData.signalStrength)
-            color: modelData.connected ? Theme.accent : modelData.known ? Theme.fg : Theme.muted
+            color: modelData.connected ? Theme.accent : Theme.fg
             onClicked: {
-                if (modelData.connected)
-                    return;
-                if (modelData.known)
+                if (!modelData.connected)
                     modelData.connect();
-                else
-                    Global.expand(["ghostty", "-e", "nmtui"]);
             }
         }
     }
