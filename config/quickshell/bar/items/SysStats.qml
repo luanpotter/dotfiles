@@ -12,9 +12,12 @@ BarItem {
     property int memDir: 0
     property var lastCpu: null
 
+    function _stat(name: string, value: real, dir: int): string {
+        return Theme.tint(name, Theme.dim) + " " + Theme.num(value) + Theme.trend(dir, false);
+    }
+
     color: Theme.muted
-    text: Theme.tint("cpu", Theme.dim) + " " + Theme.num(cpu) + Theme.trend(cpuDir, false)
-        + Theme.sep + Theme.tint("mem", Theme.dim) + " " + Theme.num(mem) + Theme.trend(memDir, false)
+    text: _stat("cpu", cpu, cpuDir) + Theme.sep + _stat("mem", mem, memDir)
 
     onClicked: mouse => {
         if (mouse.button === Qt.LeftButton)
