@@ -1,0 +1,8 @@
+modules:
+  - name: zoom
+    default: false
+    install:
+      - flatpak:us.zoom.Zoom
+    exec: |
+      # no host files access; state stays sandboxed in ~/.var/app/us.zoom.Zoom
+      flatpak override --user --nofilesystem=xdg-documents/Zoom us.zoom.Zoom
