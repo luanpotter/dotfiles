@@ -58,26 +58,32 @@ endfunction
 function! DpFileToDiff(file_lnum)
   let best = 1
   let best_dist = 999999999
+  " on ties the last one wins: @@ and - lines share the number of the + or
+  " context line that follows them
   for e in DpBuildLineMap()
     if e[1] == 0 | continue | endif
-    if e[1] == a:file_lnum | return e[0] | endif
     let d = abs(e[1] - a:file_lnum)
-    if d < best_dist | let best_dist = d | let best = e[0] | endif
+    if d <= best_dist | let best_dist = d | let best = e[0] | endif
   endfor
   return best
 endfunction
 
 function! DpToggle()
   let cur = line('.')
+  let col = col('.')
   if &filetype ==# 'diff'
     let target = DpDiffToFile(cur)
+    " diff lines have a one-char prefix; headers have no matching column
+    let col = getline('.') =~# '^[ +-]' ? max([col - 1, 1]) : 1
     execute 'edit ' . fnameescape(g:dp_file)
   else
     let target = DpFileToDiff(cur)
+    let col += 1
     execute 'edit ' . fnameescape(g:dp_diff)
     setlocal filetype=diff
   endif
-  execute 'normal! ' . target . 'Gzz'
+  call cursor(target, col)
+  normal! zz
   call DpUpdateBars()
 endfunction
 
