@@ -6,6 +6,8 @@ set -euo pipefail
 
 # shellcheck source=lib/utils.sh
 source "$(cd "$(dirname "$0")/.." && pwd)/lib/utils.sh"
+# shellcheck source=lib/steps/configs.sh
+source "$DOTFILES_DIR/lib/steps/configs.sh"
 cd "$DOTFILES_DIR"
 
 failures=0
@@ -59,8 +61,8 @@ while IFS= read -r entry; do
 	fi
 done < <(printf '%s\n' "$manifest" | yq -r '[.modules[].install // [] | .[]] | unique | .[]')
 
-stage "configs: every config target links into the repo"
-while IFS=$'\t' read -r name target; do
+stage "configs: every config target links (or merges) from the repo"
+while IFS=$'\t' read -r name target mode; do
 	[[ -n "$name" ]] || continue
 	target="${target/#\~/$HOME}"
 	# same skip rule as step_configs: nothing installed here, nothing linked
@@ -79,6 +81,19 @@ while IFS=$'\t' read -r name target; do
 	if [[ -d "$source_path" && -e "$source_path/$(basename "$target")" ]]; then
 		source_path="$source_path/$(basename "$target")"
 	fi
+	if [[ "$mode" == merge ]]; then
+		# a real file that a fresh merge leaves unchanged, as step_configs checks
+		if [[ -L "$target" || ! -f "$target" ]]; then
+			fail "config $name: $target is not a regular file"
+		elif ! merger="$(config_merger "$target")"; then
+			fail "config $name: merge doesn't support $(basename "$target")"
+		elif [[ "$("$merger" "$target" "$source_path")" != "$(<"$target")" ]]; then
+			fail "config $name: $target is not merged with $source_path"
+		else
+			pass "config $name merged"
+		fi
+		continue
+	fi
 	if [[ ! -L "$target" ]]; then
 		fail "config $name: $target is not a symlink"
 	elif [[ "$(readlink -f "$target")" != "$(readlink -f "$source_path")" ]]; then
@@ -86,7 +101,7 @@ while IFS=$'\t' read -r name target; do
 	else
 		pass "config $name linked"
 	fi
-done < <(printf '%s\n' "$manifest" | yq -r '[.modules[] | select(.config) | [.name, .config]] | .[] | @tsv')
+done < <(config_entries "$manifest")
 
 stage "scripts"
 if [[ -L ~/bin/scripts && "$(readlink -f ~/bin/scripts)" == "$(readlink -f "$DOTFILES_DIR/scripts")" ]]; then

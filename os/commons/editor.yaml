@@ -2,3 +2,8 @@ modules:
   - name: vscode
     install:
       - pacman:code
+    # pacman's vs code is called `Code - OSS`
+    # merged instead of linking since vscode rewrites additional keys
+    config:
+      path: ~/.config/Code - OSS/User/settings.json
+      mode: merge

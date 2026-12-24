@@ -1,0 +1,29 @@
+{
+    "vim.vimrc.enable": true,
+    "vim.vimrc.path": "~/projects/dotfiles/config/vim/mappings.vim",
+    "vim.useCtrlKeys": true,
+    "vim.useSystemClipboard": true,
+    "vim.handleKeys": {
+        "<C-f>": false,
+        "<C-a>": false,
+        "<C-w>": false,
+        "<C-p>": false
+    },
+    "workbench.startupEditor": "none",
+    "[dart]": {
+        "editor.formatOnSave": true,
+        "editor.formatOnType": true,
+        "editor.rulers": [
+            120
+        ],
+        "editor.selectionHighlight": false,
+        "editor.tabCompletion": "onlySnippets",
+        "editor.wordBasedSuggestions": "off"
+    },
+    "explorer.confirmDragAndDrop": false,
+    "explorer.confirmDelete": false,
+    "explorer.confirmPasteNative": false,
+    "files.autoSave": "afterDelay",
+    "redhat.telemetry.enabled": false,
+    "git.openRepositoryInParentFolders": "never"
+}
