@@ -3,6 +3,18 @@
 # the vim script next to this one (through the ~/bin/scripts link)
 lib="$(dirname "$(readlink -f "$0")")/_dp"
 
+# any arguments are passed on to git diff, e.g. dp --word-diff
+diff_args=("$@")
+
+# word diffs have no +/- line prefixes, so the vim side must know about them
+word_diff=0
+for arg in "${diff_args[@]}"; do
+	case $arg in
+	--word-diff | --word-diff=plain | --word-diff-regex=*) word_diff=1 ;;
+	--word-diff=none) word_diff=0 ;;
+	esac
+done
+
 mapfile -t queue < <(git status --porcelain --untracked-files=all | awk '/^.[MARCD]/ || /^\?\?/ { sub(/^.../, ""); print }')
 
 view() {
@@ -10,15 +22,15 @@ view() {
 	local diff_tmp
 	diff_tmp=$(mktemp)
 	if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
-		git --no-pager diff -- "$file" >"$diff_tmp"
+		git --no-pager diff "${diff_args[@]}" -- "$file" >"$diff_tmp"
 	else
 		{
 			echo "(untracked)"
-			git --no-pager diff --no-index /dev/null "$file" 2>/dev/null || true
+			git --no-pager diff "${diff_args[@]}" --no-index /dev/null "$file" 2>/dev/null || true
 		} >"$diff_tmp"
 	fi
 
-	DP_DIFF="$diff_tmp" DP_FILE="$file" DP_LEFT="$left" \
+	DP_DIFF="$diff_tmp" DP_FILE="$file" DP_LEFT="$left" DP_WORD_DIFF="$word_diff" \
 		vim -n -N -u NONE -S "$lib/dp.vim" "$diff_tmp"
 	local rc=$?
 	rm -f "$diff_tmp"

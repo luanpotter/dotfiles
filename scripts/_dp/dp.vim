@@ -8,11 +8,20 @@ highlight TabLine     ctermbg=blue ctermfg=white cterm=bold
 let g:dp_diff = $DP_DIFF
 let g:dp_file = $DP_FILE
 let g:dp_left = str2nr($DP_LEFT)
+let g:dp_word_diff = $DP_WORD_DIFF ==# '1'
 
 function! DpUpdateBars()
   let mode = &filetype ==# 'diff' ? 'diff' : 'file'
   let &tabline    = ' ' . g:dp_file . '  (' . g:dp_left . ' left)  [' . mode . '] '
   let &statusline = ' [Enter] add    [S-Enter] back    [BS] skip    [Tab] defer    [Space] view    [q] quit '
+endfunction
+
+" color the [-removed-] and {+added+} words instead of whole +/- lines
+function! DpWordDiffSyntax()
+  if !g:dp_word_diff | return | endif
+  silent! syntax clear diffRemoved diffAdded
+  syntax match diffRemoved "\[-.\{-}-\]"
+  syntax match diffAdded "{+.\{-}+}"
 endfunction
 
 function! DpBuildLineMap()
@@ -32,6 +41,12 @@ function! DpBuildLineMap()
         call add(map, [lnum, new_line])
       else
         call add(map, [lnum, 0])
+      endif
+    elseif in_hunk && g:dp_word_diff
+      call add(map, [lnum, new_line])
+      " a line that is a single [-removed-] block isn't in the new file
+      if l !~# '^\[-\%(\%(-\]\)\@!.\)*-\]$'
+        let new_line += 1
       endif
     elseif in_hunk && l =~# '^[ +]'
       call add(map, [lnum, new_line])
@@ -74,11 +89,14 @@ function! DpToggle()
   if &filetype ==# 'diff'
     let target = DpDiffToFile(cur)
     " diff lines have a one-char prefix; headers have no matching column
-    let col = getline('.') =~# '^[ +-]' ? max([col - 1, 1]) : 1
+    " (word diffs have no prefix, so the column is only off by any markers)
+    if !g:dp_word_diff
+      let col = getline('.') =~# '^[ +-]' ? max([col - 1, 1]) : 1
+    endif
     execute 'edit ' . fnameescape(g:dp_file)
   else
     let target = DpFileToDiff(cur)
-    let col += 1
+    let col += g:dp_word_diff ? 0 : 1
     execute 'edit ' . fnameescape(g:dp_diff)
     setlocal filetype=diff
   endif
@@ -114,6 +132,7 @@ augroup dp
   autocmd!
   autocmd BufEnter * if expand('%') ==# g:dp_diff | setlocal readonly nomodifiable | else | setlocal noreadonly modifiable | endif | call DpUpdateBars()
   autocmd FileType * call DpUpdateBars()
+  autocmd FileType diff call DpWordDiffSyntax()
 augroup END
 
 setlocal filetype=diff readonly nomodifiable
