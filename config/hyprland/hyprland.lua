@@ -63,6 +63,9 @@ hl.on("hyprland.start", function ()
   -- top bar, wallpaper, launcher, lock screen.
   -- (drops a Qt harmless warnings whenever focus moves)
   exec_bg("qs --log-rules qt.qpa.wayland.textinput=false")
+  -- on wayland, copied data dies with the app it came from; this takes it over.
+  -- (regular only: also handling primary breaks text selection in some apps)
+  exec_bg("wl-clip-persist --clipboard regular")
 end)
 
 

@@ -12,6 +12,8 @@ modules:
       - pacman:hyprland
       - pacman:xdg-utils
       - pacman:wl-clipboard
+      # keeps copied data after the source app closes
+      - pacman:wl-clip-persist
       - pacman:qt6-wayland
       - pacman:qt5-wayland
       - pacman:xdg-desktop-portal-gtk
