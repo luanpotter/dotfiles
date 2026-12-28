@@ -17,6 +17,8 @@ modules:
       # merged, not linked: LibreWolf rewrites profiles.ini itself
       - path: ~/.config/librewolf/librewolf/profiles.ini
         mode: merge
+      # about:keyboard shortcuts (accel = ctrl)
+      - ~/.config/librewolf/librewolf/default/customKeys.json
     exec: |
       src="$DOTFILES_DIR/config/librewolf"
       sudo install -d /etc/librewolf/policies

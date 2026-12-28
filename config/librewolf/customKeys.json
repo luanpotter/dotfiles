@@ -1,0 +1,11 @@
+{
+  "key_selectTab1": { "modifiers": "accel", "key": "1" },
+  "key_selectTab2": { "modifiers": "accel", "key": "2" },
+  "key_selectTab3": { "modifiers": "accel", "key": "3" },
+  "key_selectTab4": { "modifiers": "accel", "key": "4" },
+  "key_selectTab5": { "modifiers": "accel", "key": "5" },
+  "key_selectTab6": { "modifiers": "accel", "key": "6" },
+  "key_selectTab7": { "modifiers": "accel", "key": "7" },
+  "key_selectTab8": { "modifiers": "accel", "key": "8" },
+  "key_selectLastTab": { "modifiers": "accel", "key": "9" }
+}
