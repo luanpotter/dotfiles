@@ -1,10 +1,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import "LauncherMatch.js" as Match
 
 // "#notes" mode (SUPER+N): text files in ~/notes (created by the shell
-// module, not synced); Enter copies the file's contents.
+// module, not synced); Enter copies the file's contents, or, on the
+// "new note" row for a name not taken yet, opens it in $EDITOR.
 Scope {
     id: root
 
@@ -42,11 +44,25 @@ Scope {
         const q = text.trim().toLowerCase();
         // no query: the whole list, alphabetically
         const hits = q ? Match.ranked(cache, items, q).map(h => h.item) : items;
-        return hits.slice(0, limit).map(item => ({
+
+        // a name no note has yet: offer to create it, after the matches
+        const name = text.trim();
+        const creatable = name && !name.includes("/") && name !== "." && name !== ".." && !files.includes(name);
+
+        const out = hits.slice(0, creatable ? limit - 1 : limit).map(item => ({
             label: item.name,
             detail: "note",
             // through stdin, so the contents arrive byte for byte
             run: () => Quickshell.execDetached(["sh", "-c", "wl-copy < \"$1\"", "sh", root.dir + "/" + item.name])
         }));
+        if (creatable)
+            out.push({ label: name, detail: "new note", run: () => edit(name) });
+        return out;
+    }
+
+    // opens the note in $EDITOR (interactive bash, as in #exec, so the
+    // bashrc's $EDITOR applies); saving there creates the file
+    function edit(name) {
+        Global.term(["bash", "-ic", '${EDITOR:-vi} "$1"', "bash", root.dir + "/" + name]);
     }
 }
